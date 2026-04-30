@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickOPD - AI Questionnaire</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 75vh;
+            border-radius: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+        .chat-header {
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: var(--background);
+        }
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .message.bot {
+            align-self: flex-start;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 0;
+        }
+        .message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+        .chat-input {
+            display: flex;
+            padding: 1rem;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            gap: 0.5rem;
+        }
+        .chat-input input[type="text"] {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            background: var(--background);
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition);
+        }
+        .chat-input input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: var(--transition);
+        }
+        .icon-btn:hover {
+            color: var(--primary);
+        }
+        .icon-btn.send {
+            color: var(--primary);
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn.send:hover {
+            background: var(--primary);
+            color: white;
+        }
+        /* Hidden file input */
+        #imageUpload {
+            display: none;
+        }
+        /* Quick Replies */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .quick-reply-btn {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quick-reply-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <a href="index.html" class="nav-brand">
+            <i class="fa-solid fa-heart-pulse"></i> QuickOPD
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="triage.html">Voice Agent</a>
+        </div>
+    </nav>
+
+    <div class="container animate-fade-in" style="max-width: 800px;">
+        <div class="chat-container">
+            <div class="chat-header">
+                <i class="fa-solid fa-robot"></i> AI Triage Assistant
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be injected here by JS -->
+            </div>
+            <div class="chat-input">
+                <button class="icon-btn" onclick="document.getElementById('imageUpload').click()" title="Upload Image">
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+                <input type="file" id="imageUpload" accept="image/*">
+                <input type="text" id="userInput" placeholder="Type your symptoms here..." autocomplete="off">
+                <button class="icon-btn send" id="sendBtn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="js/bot-logic.js"></script>
+    <script src="js/questionnaire.js"></script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>

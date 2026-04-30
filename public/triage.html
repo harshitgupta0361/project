@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickOPD - Voice Triage</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/floating-chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <nav class="navbar glass">
+        <a href="index.html" class="nav-brand">
+            <i class="fa-solid fa-heart-pulse"></i> QuickOPD
+        </a>
+        <div class="nav-links">
+            <a href="index.html" style="text-decoration: none;"><i class="fa-solid fa-house"></i> Home</a>
+        </div>
+    </nav>
+
+    <div class="container animate-fade-in" style="height: calc(100vh - 80px); display: flex; flex-direction: column;">
+        
+        <div class="card" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem;">
+            
+            <!-- Step 1: Voice Input -->
+            <div id="micSection" class="mic-container" style="width: 100%;">
+                <h2 id="promptText" class="mb-4" style="font-size: 1.8rem; text-align: center;">Tap the mic and tell us your symptoms</h2>
+                <p id="subPrompt" class="text-muted mb-4" style="text-align: center;">"Bhaiya, mujhe bukhar hai..."</p>
+                
+                <div style="display: flex; justify-content: center;">
+                    <button id="micBtn" class="mic-btn">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                </div>
+                
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2rem;" id="uploadButtonsGroup">
+                    <button id="liveVideoBtn" class="btn btn-secondary glass">
+                        <i class="fa-solid fa-video"></i> Live Video
+                    </button>
+
+                    <button id="uploadBtn" class="btn btn-secondary glass">
+                        <i class="fa-solid fa-file-arrow-up"></i> Upload File
+                    </button>
+                    <input type="file" id="uploadInput" accept="image/*, video/*" class="hidden">
+                </div>
+                
+                <!-- Live Video Recording Section -->
+                <div id="liveVideoSection" style="display: none; width: 100%; margin-top: 1rem; flex-direction: column; align-items: center;">
+                    <video id="liveVideoPreview" autoplay muted style="width: 100%; max-width: 300px; border-radius: 0.5rem; background: #000;"></video>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button id="startRecordBtn" class="btn" style="background: var(--danger); color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-circle"></i> Record</button>
+                        <button id="stopRecordBtn" class="btn" style="display: none; background: #333; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-stop"></i> Stop</button>
+                        <button id="cancelRecordBtn" class="btn btn-secondary glass" style="padding: 0.5rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Processing -->
+            <div id="processingSection" class="hidden" style="text-align: center;">
+                <div class="mb-4" style="font-size: 3rem; color: var(--primary);">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                </div>
+                <h2>Analyzing your symptoms...</h2>
+                <p class="text-muted">Our AI is determining the best department for you.</p>
+            </div>
+
+            <!-- Step 3: Result -->
+            <div id="resultSection" class="qr-result animate-fade-in">
+                <h2>Your Digital Token</h2>
+                
+                <div style="display: flex; gap: 2rem; margin: 1.5rem 0;">
+                    <div class="text-center">
+                        <div style="font-size: 2.5rem; color: var(--danger);"><i id="deptIcon" class="fa-solid fa-heart"></i></div>
+                        <div id="deptText" style="font-weight: 600; margin-top: 0.5rem;">Cardiology</div>
+                    </div>
+                    <div class="text-center" style="border-left: 1px solid var(--border); padding-left: 2rem;">
+                        <div style="font-size: 2.5rem; color: var(--primary);"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                        <div id="roomText" style="font-weight: 600; margin-top: 0.5rem;">Room 101</div>
+                    </div>
+                </div>
+
+                <div id="qrcode" style="padding: 1rem; background: white; border-radius: 0.5rem; box-shadow: var(--shadow-md);"></div>
+                
+                <h1 id="queueNumber" style="font-size: 3rem; color: var(--primary); margin-top: 1rem;">Q-42</h1>
+                <p class="text-muted">Show this QR code at the hospital kiosk.</p>
+                
+                <div id="mediaReviewSection" style="display: none; margin-top: 2rem; width: 100%; max-width: 400px; background: rgba(255,255,255,0.5); padding: 1rem; border-radius: 1rem;">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--dark);">Media Saved for Review</h3>
+                    <div id="mediaPreviewContainer" style="display: flex; flex-direction: column; gap: 1rem; align-items: center; width: 100%;">
+                        <!-- Media preview will be injected here -->
+                    </div>
+                </div>
+                
+                <button id="resetBtn" class="btn btn-secondary mt-4">Start Over</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/triage.js"></script>
+    <script src="js/bot-logic.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>

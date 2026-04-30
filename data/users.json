@@ -1,0 +1,40 @@
+[
+  {
+    "id": "USR-32817",
+    "fullName": "Harshit Gupta",
+    "phone": "7991616456",
+    "email": "hars191205it@gmail.com",
+    "username": "Admin",
+    "password": "123456",
+    "createdAt": "2026-04-23T16:32:03.900Z"
+  },
+  {
+    "id": "USR-34688",
+    "fullName": "Harshit Gupta",
+    "phone": "7991616456",
+    "email": "harshits19gupta@gmail.com",
+    "username": "harshit.26",
+    "password": "123456",
+    "createdAt": "2026-04-23T16:38:44.897Z"
+  },
+  {
+    "id": "USR-77579",
+    "fullName": "gauri jain",
+    "phone": "7906450559",
+    "email": "gauri.2710@gmail.com",
+    "username": "gj",
+    "password": "123456",
+    "preferredLanguage": "hi",
+    "createdAt": "2026-04-24T10:23:06.727Z"
+  },
+  {
+    "id": "USR-8977",
+    "fullName": "Harshit Gupta",
+    "phone": "7991616456",
+    "email": "hars19205it@gmail.com",
+    "username": "harshit.1",
+    "password": "123456",
+    "preferredLanguage": "en",
+    "createdAt": "2026-04-28T18:23:17.850Z"
+  }
+]

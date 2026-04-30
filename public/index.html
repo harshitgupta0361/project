@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickOPD - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/floating-chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(16, 185, 129, 0.1));
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        .dept-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        .dept-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        #map {
+            height: 400px;
+            border-radius: 1rem;
+            z-index: 1; /* Keep map below navbar */
+        }
+        .language-select {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: var(--background);
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <a href="index.html" class="nav-brand">
+            <i class="fa-solid fa-heart-pulse"></i> QuickOPD
+        </a>
+        <div class="nav-links">
+            <a href="index.html" style="text-decoration: none;">Home</a>
+            <a href="triage.html" style="text-decoration: none;">Voice Agent</a>
+            <a href="questionnaire.html" style="text-decoration: none;">Nerve AI</a>
+        </div>
+    </nav>
+
+    <div class="container animate-fade-in">
+        <div class="hero glass">
+            <h1>Skip the Waiting Line</h1>
+            <p>Get instant pre-triage, find the right department, and get your digital queue number before you even reach the hospital.</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="triage.html" class="btn btn-primary" style="text-decoration: none;"><i class="fa-solid fa-microphone"></i> Start Voice Triage</a>
+                <a href="questionnaire.html" class="btn btn-secondary" style="text-decoration: none;"><i class="fa-solid fa-robot"></i> Nerve AI</a>
+            </div>
+        </div>
+
+        <h2 class="mb-4">Hospitals Near You</h2>
+        <div class="card mb-4" style="padding: 0; overflow: hidden;">
+            <div id="map"></div>
+        </div>
+
+        <!-- Facility Search & List -->
+        <div class="card mb-4">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                <h3 style="margin: 0;">Find Facilities</h3>
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <select id="facility-type-filter" class="form-control" style="padding: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--background); color: var(--text-main);">
+                        <option value="all">All Facilities</option>
+                        <option value="hospitals">Hospitals</option>
+                        <option value="clinics">Clinics</option>
+                        <option value="pharmacies">Medical Stores</option>
+                    </select>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <label for="distance-filter" style="color: var(--text-muted); font-size: 0.9rem;">Distance:</label>
+                        <input type="range" id="distance-filter" min="0" max="50" value="0" class="form-control" style="width: 100px;">
+                        <span id="distance-display" style="color: var(--primary); font-weight: bold; width: 50px;">0 km</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="facility-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Hospitals Section -->
+                <div id="section-hospitals">
+                    <h4 style="color: var(--text-main); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;"><i class="fa-solid fa-hospital" style="color: #EF4444;"></i> Hospitals</h4>
+                    <div id="hospitals-list" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.5rem;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 1rem;">Loading hospitals...</div>
+                    </div>
+                </div>
+
+                <!-- Clinics Section -->
+                <div id="section-clinics">
+                    <h4 style="color: var(--text-main); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;"><i class="fa-solid fa-house-medical" style="color: #F59E0B;"></i> Clinics</h4>
+                    <div id="clinics-list" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.5rem;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 1rem;">Loading clinics...</div>
+                    </div>
+                </div>
+
+                <!-- Medical Stores Section -->
+                <div id="section-pharmacies">
+                    <h4 style="color: var(--text-main); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;"><i class="fa-solid fa-pills" style="color: #10B981;"></i> Medical Stores</h4>
+                    <div id="pharmacies-list" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.5rem;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 1rem;">Loading medical stores...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="mb-4 mt-4">Departments</h2>
+        <style>
+            .extra-dept {
+                display: none;
+            }
+            .extra-dept.show {
+                display: flex;
+                animation: fadeIn 0.4s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        </style>
+        <div class="grid grid-cols-3" id="departments-grid">
+            <div class="card dept-card" onclick="window.location.href='department.html?dept=Cardiology'">
+                <i class="fa-solid fa-heart"></i>
+                <h3>Cardiology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Heart and circulatory system</p>
+            </div>
+            <div class="card dept-card" onclick="window.location.href='department.html?dept=Neurology'">
+                <i class="fa-solid fa-brain"></i>
+                <h3>Neurology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Brain and nervous system</p>
+            </div>
+            <div class="card dept-card" onclick="window.location.href='department.html?dept=Orthopedics'">
+                <i class="fa-solid fa-bone"></i>
+                <h3>Orthopedics</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Bones, joints, and muscles</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Pediatrics'">
+                <i class="fa-solid fa-baby"></i>
+                <h3>Pediatrics</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Child and infant care</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Pulmonology'">
+                <i class="fa-solid fa-lungs"></i>
+                <h3>Pulmonology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Respiratory and lung conditions</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=GeneralMedicine'">
+                <i class="fa-solid fa-user-doctor"></i>
+                <h3>General Medicine</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Fever, infections, basic care</p>
+            </div>
+            
+            <!-- Extra Departments (Hidden by default) -->
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Dermatology'">
+                <i class="fa-solid fa-allergies"></i>
+                <h3>Dermatology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Skin, hair, and nail conditions</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Ophthalmology'">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Ophthalmology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Eye and vision care</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=ENT'">
+                <i class="fa-solid fa-ear-listen"></i>
+                <h3>ENT</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Ear, nose, and throat issues</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Psychiatry'">
+                <i class="fa-solid fa-head-side-virus"></i>
+                <h3>Psychiatry</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Mental health and counseling</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Gynecology'">
+                <i class="fa-solid fa-person-dress"></i>
+                <h3>Gynecology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Women's health and pregnancy</p>
+            </div>
+            <div class="card dept-card extra-dept" onclick="window.location.href='department.html?dept=Oncology'">
+                <i class="fa-solid fa-ribbon"></i>
+                <h3>Oncology</h3>
+                <p class="text-muted mt-4" style="font-size: 0.9rem">Cancer treatment and care</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <button id="show-more-depts-btn" class="btn btn-secondary glass" onclick="toggleDepartments()" style="padding: 0.5rem 2rem; border-radius: 2rem;">
+                Show More <i class="fa-solid fa-chevron-down ml-2"></i>
+            </button>
+        </div>
+        <script>
+            function toggleDepartments() {
+                const extras = document.querySelectorAll('.extra-dept');
+                const btn = document.getElementById('show-more-depts-btn');
+                let isShowing = false;
+                
+                extras.forEach(el => {
+                    if (el.classList.contains('show')) {
+                        el.classList.remove('show');
+                    } else {
+                        el.classList.add('show');
+                        isShowing = true;
+                    }
+                });
+                
+                if (isShowing) {
+                    btn.innerHTML = 'Show Less <i class="fa-solid fa-chevron-up ml-2"></i>';
+                } else {
+                    btn.innerHTML = 'Show More <i class="fa-solid fa-chevron-down ml-2"></i>';
+                    // Scroll back up a bit
+                    document.getElementById('departments-grid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        </script>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/bot-logic.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickOPD - Department</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/floating-chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .dept-header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(16, 185, 129, 0.1));
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+        }
+        .dept-header i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .dept-header h1 {
+            font-size: 2.5rem;
+            color: var(--text-main);
+        }
+        .map-container {
+            width: 100%;
+            height: 600px;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <a href="index.html" class="nav-brand">
+            <i class="fa-solid fa-heart-pulse"></i> QuickOPD
+        </a>
+    </nav>
+
+    <div class="container animate-fade-in" style="margin-top: 2rem; margin-bottom: 4rem;">
+        
+        <div class="mb-4">
+            <a href="index.html" class="btn btn-secondary glass" style="padding: 0.5rem 1rem;"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+        </div>
+
+        <div class="dept-header glass" id="deptHeader">
+            <i class="fa-solid fa-stethoscope" id="deptIcon"></i>
+            <h1 id="deptTitle">Department</h1>
+            <p class="text-muted mt-2" id="deptDesc">Find the best hospitals and doctors for your needs.</p>
+        </div>
+
+        <h2 class="mb-4">Nearby Best Hospitals & Doctors</h2>
+        <p class="text-muted mb-4">Explore top-rated facilities and specialists near your location. Click on a marker on the map to see contact info, directions, and reviews.</p>
+
+        <div class="map-container">
+            <iframe id="googleMap" src="" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+    </div>
+
+    <script>
+        const deptIcons = {
+            'Cardiology': 'fa-heart',
+            'Neurology': 'fa-brain',
+            'Orthopedics': 'fa-bone',
+            'Pediatrics': 'fa-baby',
+            'Pulmonology': 'fa-lungs',
+            'GeneralMedicine': 'fa-user-doctor',
+            'Dermatology': 'fa-allergies',
+            'Ophthalmology': 'fa-eye',
+            'ENT': 'fa-ear-listen',
+            'Psychiatry': 'fa-head-side-virus',
+            'Gynecology': 'fa-person-dress',
+            'Oncology': 'fa-ribbon'
+        };
+
+        const deptDescs = {
+            'Cardiology': 'Specialized care for heart and circulatory system issues.',
+            'Neurology': 'Expert treatment for brain and nervous system disorders.',
+            'Orthopedics': 'Comprehensive care for bones, joints, and muscles.',
+            'Pediatrics': 'Dedicated healthcare for children and infants.',
+            'Pulmonology': 'Advanced treatment for respiratory and lung conditions.',
+            'GeneralMedicine': 'Primary care for fever, infections, and basic health needs.',
+            'Dermatology': 'Professional care for skin, hair, and nail conditions.',
+            'Ophthalmology': 'Comprehensive eye and vision care services.',
+            'ENT': 'Specialized treatment for ear, nose, and throat issues.',
+            'Psychiatry': 'Professional mental health and counseling services.',
+            'Gynecology': "Dedicated care for women's health and pregnancy.",
+            'Oncology': 'Advanced cancer treatment and supportive care.'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let dept = urlParams.get('dept');
+            
+            if (!dept) dept = 'GeneralMedicine';
+            
+            const displayDept = dept === 'GeneralMedicine' ? 'General Medicine' : dept;
+
+            document.getElementById('deptTitle').innerText = displayDept;
+            document.title = `QuickOPD - ${displayDept}`;
+            
+            const iconClass = deptIcons[dept] || 'fa-stethoscope';
+            document.getElementById('deptIcon').className = `fa-solid ${iconClass}`;
+            
+            const desc = deptDescs[dept] || 'Find the best hospitals and doctors for your needs.';
+            document.getElementById('deptDesc').innerText = desc;
+
+            // Generate Google Maps Embed URL without requiring API key
+            // Format: https://maps.google.com/maps?q=[Query]&t=&z=13&ie=UTF8&iwloc=&output=embed
+            const query = encodeURIComponent(`Best ${displayDept} hospitals and doctors near me`);
+            const mapUrl = `https://maps.google.com/maps?q=${query}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+            
+            document.getElementById('googleMap').src = mapUrl;
+        });
+    </script>
+
+    <script src="js/bot-logic.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>

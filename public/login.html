@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickOPD - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/floating-chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 4rem auto;
+            width: 90%;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <a href="index.html" class="nav-brand">
+            <i class="fa-solid fa-heart-pulse"></i> QuickOPD
+        </a>
+    </nav>
+
+    <div class="login-container card animate-fade-in">
+        <h2 class="text-center mb-4">Welcome Back</h2>
+        
+        <div class="tabs">
+            <div class="tab active" data-target="phone-login">Phone</div>
+            <div class="tab" data-target="email-login">Email</div>
+            <div class="tab" data-target="username-login">Username</div>
+        </div>
+
+        <!-- Phone Login -->
+        <div id="phone-login" class="tab-content active">
+            <form id="phoneForm">
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="phoneNumberInput" class="form-control" placeholder="+91 9876543210" required>
+                </div>
+                <div class="form-group hidden" id="phoneOtpGroup">
+                    <label class="form-label">Enter OTP</label>
+                    <input type="text" id="phoneOtpInput" class="form-control" placeholder="123456">
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%" id="phoneSubmitBtn">Get OTP</button>
+            </form>
+        </div>
+
+        <!-- Email Login -->
+        <div id="email-login" class="tab-content">
+            <form id="emailForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="emailInput" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Login Method</label>
+                    <select class="form-control" id="emailLoginMethod" style="margin-bottom: 1rem;">
+                        <option value="password">Password</option>
+                        <option value="otp">Send OTP</option>
+                    </select>
+                </div>
+                <div class="form-group" id="emailPasswordGroup">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="emailPasswordInput" class="form-control" placeholder="••••••••">
+                </div>
+                <div class="form-group hidden" id="emailOtpGroup">
+                    <label class="form-label">Enter OTP</label>
+                    <input type="text" class="form-control" placeholder="123456">
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%" id="emailSubmitBtn">Login</button>
+            </form>
+        </div>
+
+        <!-- Username Login -->
+        <div id="username-login" class="tab-content">
+            <form id="usernameForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="usernameInput" class="form-control" placeholder="johndoe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="usernamePasswordInput" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%" id="usernameSubmitBtn">Login</button>
+            </form>
+        </div>
+        
+        <p class="text-center mt-4" style="font-size: 0.9rem; color: var(--text-muted);">
+            Don't have an account? <a href="signup.html" style="color: var(--primary);">Sign up</a>
+        </p>
+        
+        <div style="text-align: center; margin: 1.5rem 0; position: relative;">
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 0;">
+            <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--background); padding: 0 10px; color: var(--text-muted); font-size: 0.85rem;">or</span>
+        </div>
+        
+        <button type="button" class="btn" style="width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text-main);" onclick="window.location.href='index.html'">Continue as Guest</button>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/bot-logic.js"></script>
+    <script src="js/floating-chat.js"></script>
+    <script src="js/navbar.js"></script>
+</body>
+</html>
